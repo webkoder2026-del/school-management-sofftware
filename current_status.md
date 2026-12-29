@@ -5,8 +5,8 @@ Last updated: 29 December 2026. Update this file at the end of each work session
 ## Repository
 
 - Branch `main` tracks `origin` (`hkhlifo/School-Management-Software-WebKoder-2026`). `upstream` is `webkoder2026-del/school-management-sofftware` and is public.
-- Component 03 and the fixes after it are merged. `main`, `origin/main` and `upstream/main` are all at `5523586`. The fixes are listed under "Changes after `8f2ec31`".
-- Current work: Phase 2 (school communication emails) and Phase 3 (production preparation) are on `feature/next-work`, which starts at `5523586`. It is pushed to `origin`, with a pull request to `main` in `upstream`.
+- Component 03, the fixes after it, Phase 2 (school communication emails), Phase 3 (production preparation) and the Next.js upgrade are merged. On 29 December 2026 `main`, `origin/main` and `upstream/main` were all at `22f28fe`, the merge of pull request #3. The earlier fixes are listed under "Changes after `8f2ec31`".
+- All code on `feature/next-work` is in `main`.
 - Work on feature branches and commit after each major change, but only with explicit approval.
 - No CI/CD workflows exist. `backend/scripts/start_prod.sh` runs the migrations, the bootstrap and Uvicorn. `backend/scripts/start_ses_worker.sh` runs the SES worker.
 
@@ -210,13 +210,12 @@ Run on a disposable PostgreSQL 17 with a fake SES client. No email was sent.
 
 The exact commands are in the [operations runbook](docs/notifications/email-operations-runbook.md).
 
-1. Review and merge the pull request from `feature/next-work`, with approval.
-2. AWS account owner: read AWS's reply, complete the [draft request](docs/notifications/ses-production-access-response.md) and send it. Confirm `ProductionAccessEnabled` is true.
-3. Domain owner: fix the DMARC record.
-4. Database owner: provide the target `DATABASE_URL` and `MIGRATION_DATABASE_URL` through the deployment secret store. Back up, then run `python -m app.cli.migration_preflight` until it passes.
-5. With approval, run `python -m app.db.run_migrations` against the target.
-6. Complete 02E staging, create the per-school logins and their grants, and set `DATABASE_PRINCIPAL_ROUTING=1`.
-7. With approval, create the CloudWatch alarms. This needs a new AWS sign-in.
-8. Deploy the API over HTTPS, and the worker as its own service with `SES_LIVE_SENDING=0`.
-9. For the first school: verified sender, email settings, confirmed fee due dates and the two activation switches.
-10. Run `python -m app.cli.email_go_live_check` until it prints "Ready for go-live". With explicit authorization, set `SES_LIVE_SENDING=1` for that one school.
+1. AWS account owner: read AWS's reply, complete the [draft request](docs/notifications/ses-production-access-response.md) and send it. Confirm `ProductionAccessEnabled` is true.
+2. Domain owner: fix the DMARC record.
+3. Database owner: provide the target `DATABASE_URL` and `MIGRATION_DATABASE_URL` through the deployment secret store. Back up, then run `python -m app.cli.migration_preflight` until it passes.
+4. With approval, run `python -m app.db.run_migrations` against the target.
+5. Complete 02E staging, create the per-school logins and their grants, and set `DATABASE_PRINCIPAL_ROUTING=1`.
+6. With approval, create the CloudWatch alarms. This needs a new AWS sign-in.
+7. Deploy the API over HTTPS, and the worker as its own service with `SES_LIVE_SENDING=0`.
+8. For the first school: verified sender, email settings, confirmed fee due dates and the two activation switches.
+9. Run `python -m app.cli.email_go_live_check` until it prints "Ready for go-live". With explicit authorization, set `SES_LIVE_SENDING=1` for that one school.
